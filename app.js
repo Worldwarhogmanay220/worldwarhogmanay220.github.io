@@ -22,6 +22,11 @@ const homeSummary = document.getElementById("homeSummary");
 const openReadBtn = document.getElementById("openReadBtn");
 const readerHeading = document.getElementById("readerHeading");
 const readerSettingsToggle = document.getElementById("readerSettingsToggle");
+const surahMenu = document.getElementById("surahMenu");
+const surahMenuToggle = document.getElementById("surahMenuToggle");
+const surahMenuLabel = document.getElementById("surahMenuLabel");
+const surahMenuSearch = document.getElementById("surahMenuSearch");
+const surahMenuList = document.getElementById("surahMenuList");
 const topPageInfo = document.getElementById("topPageInfo");
 const topSubInfo = document.getElementById("topSubInfo");
 const topBookmarkBtn = document.getElementById("topBookmarkBtn");
@@ -157,6 +162,48 @@ function populateSurahSelect() {
     option.textContent = `${entry.id}. ${entry.nameSimple} (${entry.nameArabic})`;
     surahSelect.append(option);
   });
+  renderSurahMenuList(surahs);
+}
+
+function renderSurahMenuList(list) {
+  if (!surahMenuList) {
+    return;
+  }
+  surahMenuList.innerHTML = "";
+  list.forEach((entry) => {
+    const item = document.createElement("button");
+    item.type = "button";
+    item.className = "surah-menu-item";
+    if (currentSurah && currentSurah.id === entry.id) {
+      item.classList.add("active");
+    }
+    item.innerHTML = `<span>${entry.id}</span><span>${entry.nameSimple}</span>`;
+    item.addEventListener("click", () => {
+      surahSelect.value = String(entry.id);
+      onSurahChange().catch((error) => {
+        versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+      });
+      closeSurahMenu();
+    });
+    surahMenuList.append(item);
+  });
+}
+
+function updateSurahMenuLabel() {
+  if (!surahMenuLabel || !currentSurah) {
+    return;
+  }
+  surahMenuLabel.textContent = `${currentSurah.id}. ${currentSurah.nameSimple}`;
+}
+
+function closeSurahMenu() {
+  if (!surahMenu) {
+    return;
+  }
+  surahMenu.classList.remove("open");
+  if (surahMenuToggle) {
+    surahMenuToggle.setAttribute("aria-expanded", "false");
+  }
 }
 
 function populateChapterPages() {
@@ -547,12 +594,13 @@ async function renderCurrentPage() {
       : `Page ${safePage} of ${totalPages} | Ayat ${start + 1}-${end} | Total Ayat ${totalAyat}`;
 
   if (topPageInfo) {
-    topPageInfo.textContent = readingMode === "verse" ? `${currentSurah.id}. ${currentSurah.nameSimple}` : `Page ${safePage}`;
+    const surahStartPage = currentSurah.startPage || 1;
+    topPageInfo.textContent = readingMode === "verse" ? `Page ${surahStartPage}` : `Page ${safePage}`;
   }
   if (topSubInfo) {
     topSubInfo.textContent =
       readingMode === "verse"
-        ? `Total Ayat ${totalAyat}`
+        ? `${currentSurah.id}. ${currentSurah.nameSimple} • Total Ayat ${totalAyat}`
         : `Ayat ${start + 1}-${end} / Total ${totalAyat}`;
   }
   renderHomeSummary(totalAyat);
@@ -570,6 +618,8 @@ async function onSurahChange() {
     currentSurah.verses = await getArabicChapterVerses(currentSurah.id);
   }
   currentPage = 1;
+  updateSurahMenuLabel();
+  renderSurahMenuList(surahs);
   populateChapterPages();
   await renderCurrentPage();
   saveReaderPrefs();
@@ -665,6 +715,7 @@ async function loadSurahList() {
     id: chapter.id,
     nameSimple: chapter.name_simple,
     nameArabic: chapter.name_arabic,
+    startPage: Array.isArray(chapter.pages) ? Number(chapter.pages[0]) : null,
     verses: []
   }));
 }
@@ -705,6 +756,7 @@ async function init() {
   const preferredSurahId = Number(savedPrefs?.surahId);
   currentSurah = surahs.find((item) => item.id === preferredSurahId) || surahs[0];
   surahSelect.value = String(currentSurah.id);
+  updateSurahMenuLabel();
   currentSurah.verses = await getArabicChapterVerses(currentSurah.id);
   currentPage = Number(savedPrefs?.page) || 1;
   populateChapterPages();
@@ -720,6 +772,36 @@ appTabs.forEach((tab) => {
 });
 
 openReadBtn.addEventListener("click", () => showFeature("verse"));
+if (surahMenuToggle) {
+  surahMenuToggle.addEventListener("click", (event) => {
+    event.stopPropagation();
+    const open = surahMenu?.classList.toggle("open");
+    surahMenuToggle.setAttribute("aria-expanded", String(Boolean(open)));
+    if (open && surahMenuSearch) {
+      surahMenuSearch.focus();
+    }
+  });
+}
+if (surahMenuSearch) {
+  surahMenuSearch.addEventListener("input", () => {
+    const q = surahMenuSearch.value.trim().toLowerCase();
+    const filtered = !q
+      ? surahs
+      : surahs.filter(
+          (entry) =>
+            entry.nameSimple.toLowerCase().includes(q) ||
+            entry.nameArabic.includes(q) ||
+            String(entry.id).startsWith(q)
+        );
+    renderSurahMenuList(filtered);
+  });
+}
+document.addEventListener("click", (event) => {
+  if (!surahMenu || surahMenu.contains(event.target)) {
+    return;
+  }
+  closeSurahMenu();
+});
 if (topBookmarkBtn) {
   topBookmarkBtn.addEventListener("click", () => {
     if (!currentSurah || !toolbarAyah) {

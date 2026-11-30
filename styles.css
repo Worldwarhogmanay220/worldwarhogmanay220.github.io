@@ -11,6 +11,8 @@
   --brand-deep: #1f57bb;
   --text: #0f172a;
   --muted: #4b5c78;
+  --sticky-header-height: 58px;
+  --sticky-app-top-height: 118px;
 }
 
 body {
@@ -36,6 +38,9 @@ body {
   border-bottom: 1px solid #dde7f5;
   padding: 8px 10px;
   border-radius: 10px;
+  position: sticky;
+  top: 0;
+  z-index: 60;
 }
 
 .brand-row {
@@ -185,6 +190,9 @@ body {
   border-radius: 0;
   padding: 8px 0 10px;
   margin: 2px 0 8px;
+  position: sticky;
+  top: var(--sticky-header-height);
+  z-index: 40;
 }
 
 .app-quran-select {
@@ -222,7 +230,7 @@ body {
 }
 
 .reader-toolbar .surah-select-field {
-  display: grid;
+  display: none;
 }
 
 .reader-toolbar .verse-select-field {
@@ -253,6 +261,113 @@ body {
 .app-tab.active {
   color: #1e3a8a;
   border-bottom-color: #1e3a8a;
+}
+
+.surah-menu {
+  position: relative;
+}
+
+.surah-menu-toggle {
+  border: none;
+  background: transparent;
+  color: #0f2f78;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 30px;
+  font-family: "Scheherazade New", "Amiri Quran", "Noto Naskh Arabic", serif;
+  line-height: 1.1;
+  padding: 2px 0;
+}
+
+.surah-menu-toggle i {
+  font-size: 14px;
+  color: #5f6f89;
+}
+
+.surah-menu-panel {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 0;
+  width: min(460px, calc(100vw - 28px));
+  max-height: 70vh;
+  overflow: auto;
+  background: #ffffff;
+  border: 1px solid #dfe8f6;
+  border-radius: 12px;
+  box-shadow: 0 8px 24px rgba(12, 24, 56, 0.12);
+  padding: 10px;
+  display: none;
+  z-index: 80;
+}
+
+.surah-menu:hover .surah-menu-panel,
+.surah-menu.open .surah-menu-panel {
+  display: block;
+}
+
+.surah-menu-tabs {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  border: 1px solid #e2eaf8;
+  border-radius: 999px;
+  padding: 4px;
+  background: #f9fbff;
+  margin-bottom: 10px;
+}
+
+.surah-menu-tab {
+  border: none;
+  background: transparent;
+  color: #60718e;
+  border-radius: 999px;
+  padding: 7px 8px;
+  font-size: 14px;
+  cursor: default;
+}
+
+.surah-menu-tab.active {
+  background: #ffffff;
+  color: #123d8f;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+  font-weight: 600;
+}
+
+.surah-menu-search {
+  width: 100%;
+  border: 1px solid #e3ebf8;
+  background: #f7f9fc;
+  border-radius: 999px;
+  padding: 10px 12px;
+  margin-bottom: 10px;
+}
+
+.surah-menu-list {
+  display: grid;
+  gap: 4px;
+}
+
+.surah-menu-item {
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: #0d2f72;
+  text-align: left;
+  border-radius: 12px;
+  padding: 10px 12px;
+  display: grid;
+  grid-template-columns: 36px 1fr;
+  align-items: center;
+  gap: 6px;
+}
+
+.surah-menu-item:hover {
+  background: #f6f9ff;
+}
+
+.surah-menu-item.active {
+  background: #f0f5ff;
+  font-weight: 700;
 }
 
 .app-feature {
@@ -290,6 +405,10 @@ body {
   gap: 10px;
   padding: 10px 2px 8px;
   border-bottom: 1px solid #e7edf7;
+  background: #ffffff;
+  position: sticky;
+  top: calc(var(--sticky-header-height) + var(--sticky-app-top-height));
+  z-index: 35;
 }
 
 .reader-page-info-primary {
