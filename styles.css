@@ -3,7 +3,7 @@
 }
 
 :root {
-  --bg: #f4f8ff;
+  --bg: #ffffff;
   --surface: #ffffff;
   --surface-soft: #f8fbff;
   --line: #d9e5f6;
@@ -16,14 +16,15 @@
 body {
   margin: 0;
   font-family: "Inter", "Segoe UI", Arial, sans-serif;
-  background: radial-gradient(circle at top, #f8fbff 0%, var(--bg) 50%, #eef4ff 100%);
+  background: #ffffff;
   color: var(--text);
 }
 
 .container {
-  max-width: 1080px;
-  margin: 0 auto;
-  padding: 24px 16px 36px;
+  max-width: none;
+  margin: 0;
+  width: 100%;
+  padding: 10px 14px 24px;
 }
 
 .site-header h1 {
@@ -173,10 +174,10 @@ body {
 
 .app-top {
   background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 12px;
-  padding: 14px;
-  margin: 10px 0 12px;
+  border-bottom: 1px solid #e7edf7;
+  border-radius: 0;
+  padding: 8px 0 10px;
+  margin: 2px 0 8px;
 }
 
 .app-quran-select {
@@ -195,10 +196,11 @@ body {
 }
 
 .reader-toolbar {
-  margin-top: 10px;
+  margin-top: 8px;
   display: grid;
-  grid-template-columns: 1fr 1fr auto;
+  grid-template-columns: 1fr auto;
   gap: 8px;
+  justify-content: start;
   align-items: center;
 }
 
@@ -206,6 +208,18 @@ body {
   border-radius: 999px;
   padding: 10px 14px;
   border-color: #cfe0fb;
+}
+
+.reader-toolbar .compact-field {
+  display: none;
+}
+
+.reader-toolbar .surah-select-field {
+  display: grid;
+}
+
+.reader-toolbar .verse-select-field {
+  display: none;
 }
 
 .app-tabs {
@@ -219,18 +233,18 @@ body {
   align-items: center;
   justify-content: center;
   gap: 6px;
-  padding: 9px 12px;
-  border-radius: 10px;
-  border: 1px solid var(--line);
-  background: var(--surface);
-  color: var(--text);
+  padding: 10px 8px;
+  border-radius: 0;
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: #4a5c79;
   cursor: pointer;
 }
 
 .app-tab.active {
-  background: var(--brand);
-  color: #ffffff;
-  border-color: var(--brand);
+  color: #1e3a8a;
+  border-bottom-color: #1e3a8a;
 }
 
 .app-feature {
@@ -359,14 +373,15 @@ button:hover {
 
 .verses {
   display: grid;
-  gap: 12px;
+  gap: 0;
 }
 
 .verse {
-  background: var(--surface-soft);
-  border: 1px solid var(--line);
-  border-radius: 10px;
-  padding: 14px;
+  background: #ffffff;
+  border: none;
+  border-bottom: 1px solid #e6ecf5;
+  border-radius: 0;
+  padding: 14px 2px 16px;
 }
 
 .small-card,
@@ -467,6 +482,8 @@ button:hover {
   display: flex;
   justify-content: flex-end;
   gap: 8px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #eef2fa;
 }
 
 .ayah-bookmark-btn,

@@ -8,6 +8,7 @@ const defaultTafsirIds = [169];
 const surahSelect = document.getElementById("surahSelect");
 const navSelectLabel = document.getElementById("navSelectLabel");
 const chapterPageSelect = document.getElementById("chapterPageSelect");
+const navSelectField = chapterPageSelect?.closest(".compact-field");
 const translationSelect = document.getElementById("translationSelect");
 const tafsirSelect = document.getElementById("tafsirSelect");
 const toggleTranslation = document.getElementById("toggleTranslation");
@@ -100,7 +101,10 @@ function setModeByFeature(featureKey) {
 
 function updateReaderUiForMode() {
   if (navSelectLabel) {
-    navSelectLabel.textContent = readingMode === "verse" ? "Ayah" : "Page";
+    navSelectLabel.textContent = readingMode === "verse" ? "All Ayat" : "Page";
+  }
+  if (navSelectField) {
+    navSelectField.hidden = readingMode === "verse";
   }
   if (readingOptions) {
     readingOptions.hidden = readingMode !== "verse" || !settingsOpen;
@@ -108,6 +112,12 @@ function updateReaderUiForMode() {
   if (readerSettingsToggle) {
     readerSettingsToggle.hidden = currentFeature !== "verse";
     readerSettingsToggle.setAttribute("aria-expanded", String(settingsOpen));
+  }
+  if (prevPageSideBtn) {
+    prevPageSideBtn.hidden = readingMode === "verse";
+  }
+  if (nextPageSideBtn) {
+    nextPageSideBtn.hidden = readingMode === "verse";
   }
 }
 
@@ -150,11 +160,18 @@ function populateChapterPages() {
     return;
   }
 
-  const totalUnits =
-    readingMode === "verse"
-      ? currentSurah.verses.length
-      : Math.max(1, Math.ceil(currentSurah.verses.length / pageSize));
-  const unitLabel = readingMode === "verse" ? "Ayah" : "Page";
+  if (readingMode === "verse") {
+    const option = document.createElement("option");
+    option.value = "1";
+    option.textContent = "All Ayat";
+    chapterPageSelect.append(option);
+    chapterPageSelect.value = "1";
+    currentPage = 1;
+    return;
+  }
+
+  const totalUnits = Math.max(1, Math.ceil(currentSurah.verses.length / pageSize));
+  const unitLabel = "Page";
 
   for (let page = 1; page <= totalUnits; page += 1) {
     const option = document.createElement("option");
@@ -486,12 +503,12 @@ async function renderCurrentPage() {
 
   const totalAyat = currentSurah.verses.length;
   const totalPages = Math.max(1, Math.ceil(totalAyat / pageSize));
-  const maxUnits = readingMode === "verse" ? totalAyat : totalPages;
+  const maxUnits = readingMode === "verse" ? 1 : totalPages;
   const safePage = Math.min(Math.max(1, currentPage), maxUnits);
   currentPage = safePage;
 
-  const start = readingMode === "verse" ? safePage - 1 : (safePage - 1) * pageSize;
-  const end = readingMode === "verse" ? safePage : Math.min(start + pageSize, totalAyat);
+  const start = readingMode === "verse" ? 0 : (safePage - 1) * pageSize;
+  const end = readingMode === "verse" ? totalAyat : Math.min(start + pageSize, totalAyat);
   const visibleAyat = currentSurah.verses.slice(start, end);
 
   versesEl.innerHTML = "";
@@ -501,7 +518,7 @@ async function renderCurrentPage() {
     return card;
   });
 
-  chapterPageSelect.value = String(safePage);
+  chapterPageSelect.value = readingMode === "verse" ? "1" : String(safePage);
   if (prevPageSideBtn) {
     prevPageSideBtn.disabled = safePage === 1;
   }
@@ -510,7 +527,7 @@ async function renderCurrentPage() {
   }
   pageInfoEl.textContent =
     readingMode === "verse"
-      ? `Ayah ${safePage} of ${totalAyat} | Total Ayat ${totalAyat}`
+      ? `Ayat 1-${totalAyat} | Total Ayat ${totalAyat}`
       : `Page ${safePage} of ${totalPages} | Ayat ${start + 1}-${end} | Total Ayat ${totalAyat}`;
   renderHomeSummary(totalAyat);
   updateReaderUiForMode();
@@ -532,12 +549,18 @@ async function onSurahChange() {
 }
 
 async function onChapterPageChange() {
+  if (readingMode === "verse") {
+    return;
+  }
   currentPage = Number(chapterPageSelect.value) || 1;
   await renderCurrentPage();
   saveReaderPrefs();
 }
 
 function goToPreviousPage() {
+  if (readingMode === "verse") {
+    return;
+  }
   currentPage -= 1;
   renderCurrentPage()
     .then(() => {
@@ -549,6 +572,9 @@ function goToPreviousPage() {
 }
 
 function goToNextPage() {
+  if (readingMode === "verse") {
+    return;
+  }
   currentPage += 1;
   renderCurrentPage()
     .then(() => {
@@ -566,6 +592,9 @@ function onTouchStart(event) {
 }
 
 function onTouchEnd(event) {
+  if (readingMode === "verse") {
+    return;
+  }
   if (!event.changedTouches.length) {
     return;
   }
