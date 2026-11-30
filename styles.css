@@ -17,7 +17,7 @@
 
 body {
   margin: 0;
-  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  font-family: "Figtree", "Inter", "Segoe UI", Arial, sans-serif;
   background: #ffffff;
   color: var(--text);
 }
@@ -654,7 +654,8 @@ button:hover {
 }
 
 .ayah-bookmark-btn,
-.ayah-play-btn {
+.ayah-play-btn,
+.ayah-icon-btn {
   width: 34px;
   height: 34px;
   border-radius: 999px;
@@ -668,7 +669,8 @@ button:hover {
 }
 
 .ayah-bookmark-btn i,
-.ayah-play-btn i {
+.ayah-play-btn i,
+.ayah-icon-btn i {
   font-size: 15px;
 }
 

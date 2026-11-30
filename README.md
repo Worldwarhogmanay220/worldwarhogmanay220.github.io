@@ -32,6 +32,77 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 - **No configuration-loading screen** in the reader flow.
 - No JSON download button in UI.
 
+## App Requirements (Based on Quran.com Surah Page UX)
+
+### 1) Top Navigation and Context
+- Sticky top area during scroll.
+- Separate global header (brand/menu) with slightly different background color.
+- Sticky context row showing:
+  - current page number
+  - juz / hizb style context
+  - current surah name
+- Tabs for:
+  - Home
+  - Verse by Verse
+  - Reading
+
+### 2) Surah Navigation
+- Surah navigation should open as a hover/dropdown panel (not plain select only).
+- Panel should include:
+  - tabs: Surah, Verse, Juz, Page (Surah first)
+  - search field for surah lookup
+  - scrollable surah list with active item highlight
+- Selecting a surah updates the reader immediately.
+
+### 3) Reading Modes
+- Verse by Verse mode:
+  - Arabic + translation per ayah
+  - configurable ayat-per-page setting (All / 5 / 10 / 20)
+- Reading mode:
+  - paginated chunks with page selector
+
+### 4) Verse Block Requirements
+- Each ayah block should include:
+  - ayah number (example: 4:1)
+  - Arabic text with Quran-style typography
+  - translation text
+  - action icons (play/pause, bookmark, share-ready actions)
+- Divider line between ayah blocks.
+
+### 5) Audio Requirements
+- Per-ayah audio playback.
+- Play icon changes to pause while the same ayah is playing.
+- Icon resets to play when paused/ended/error.
+
+### 6) Bookmark Requirements
+- Bookmark at ayah level.
+- Top bookmark status should reflect currently focused ayah.
+- Bookmarks stored locally for continuity.
+
+### 7) Sticky/Scroll Behavior
+- Sticky sections must not overlap content.
+- Sticky top offsets must account for:
+  - global header
+  - tab/surah navigation row
+  - context info row
+
+### 8) Visual Design
+- Full white reading surface.
+- Clean, minimal Quran-style layout.
+- Consistent Arabic and English typography with good spacing.
+
+### 9) Data/Content Requirements
+- Surah metadata, Arabic text, translation, tafsir from API.
+- Word-by-word source integration kept as backlog item (QuranWBW).
+
+### 10) Persistence Requirements
+- Save user preferences locally:
+  - selected surah
+  - reading mode
+  - ayat-per-page setting
+  - translation/tafsir toggles and selections
+  - bookmarks
+
 ## Run
 
 Because this project uses browser `fetch` calls and external APIs, run it with a local server:
