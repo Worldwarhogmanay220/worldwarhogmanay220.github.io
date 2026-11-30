@@ -7,7 +7,7 @@
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;500;700&display=swap"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;500;700&family=Scheherazade+New:wght@400;700&display=swap"
       rel="stylesheet"
     />
     <link
@@ -46,11 +46,6 @@
       </nav>
 
       <section class="app-top">
-        <div class="field app-quran-select">
-          <label for="surahSelect">Quran Selector</label>
-          <select id="surahSelect"></select>
-        </div>
-
         <nav class="app-tabs" aria-label="Reader app sections">
           <button class="app-tab active" type="button" data-feature="home">
             <i class="bi bi-house-door" aria-hidden="true"></i>
@@ -65,6 +60,20 @@
             <span>Reading</span>
           </button>
         </nav>
+
+        <section class="reader-toolbar">
+          <div class="field compact-field">
+            <label class="visually-hidden" for="surahSelect">Quran Selector</label>
+            <select id="surahSelect" aria-label="Quran selector"></select>
+          </div>
+          <div class="field compact-field">
+            <label id="navSelectLabel" class="visually-hidden" for="chapterPageSelect">Ayah</label>
+            <select id="chapterPageSelect" aria-label="Ayah selector"></select>
+          </div>
+          <button id="readerSettingsToggle" type="button" class="secondary-btn settings-btn">
+            <i class="bi bi-gear" aria-hidden="true"></i>
+          </button>
+        </section>
       </section>
 
       <section id="feature-home" class="app-feature active">
@@ -79,17 +88,7 @@
       </section>
 
       <section id="feature-reader" class="app-feature">
-        <section class="controls">
-          <div class="field">
-            <label id="navSelectLabel" for="chapterPageSelect">Chapter Page</label>
-            <select id="chapterPageSelect"></select>
-          </div>
-          <button id="readerSettingsToggle" type="button" class="secondary-btn settings-btn">
-            <i class="bi bi-gear" aria-hidden="true"></i>
-            Settings
-          </button>
-
-          <div id="readingOptions" class="reading-options" hidden>
+        <section id="readingOptions" class="reading-options" hidden>
             <div class="field toggle-field">
               <label for="toggleTranslation">Show Translation</label>
               <input id="toggleTranslation" type="checkbox" checked />
@@ -106,7 +105,6 @@
               <label for="tafsirSelect">Tafsir (multiple)</label>
               <select id="tafsirSelect" multiple size="4"></select>
             </div>
-          </div>
         </section>
 
         <h2 id="readerHeading" class="reader-heading"></h2>

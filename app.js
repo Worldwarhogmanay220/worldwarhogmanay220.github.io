@@ -40,6 +40,8 @@ let tafsirResources = [];
 const arabicChapterCache = new Map();
 const translationCache = new Map();
 const tafsirCache = new Map();
+const ayahAudioCache = new Map();
+let currentAudio = null;
 
 function loadReaderPrefs() {
   try {
@@ -97,13 +99,13 @@ function setModeByFeature(featureKey) {
 
 function updateReaderUiForMode() {
   if (navSelectLabel) {
-    navSelectLabel.textContent = readingMode === "verse" ? "Ayah" : "Chapter Page";
+    navSelectLabel.textContent = readingMode === "verse" ? "Ayah" : "Page";
   }
   if (readingOptions) {
     readingOptions.hidden = readingMode !== "verse" || !settingsOpen;
   }
   if (readerSettingsToggle) {
-    readerSettingsToggle.hidden = readingMode !== "verse";
+    readerSettingsToggle.hidden = currentFeature !== "verse";
     readerSettingsToggle.setAttribute("aria-expanded", String(settingsOpen));
   }
 }
@@ -188,6 +190,15 @@ function createVerseCard(verse) {
     <div class="ayah-actions">
       <button
         type="button"
+        class="ayah-play-btn"
+        data-ayah-play="${verse.ayah}"
+        aria-label="Play ayah ${verse.ayah}"
+        title="Play ayah ${verse.ayah}"
+      >
+        <i class="bi bi-play-fill" aria-hidden="true"></i>
+      </button>
+      <button
+        type="button"
         class="ayah-bookmark-btn"
         data-ayah-bookmark="${verse.ayah}"
         aria-label="Bookmark ayah ${verse.ayah}"
@@ -210,7 +221,47 @@ function createVerseCard(verse) {
     });
   }
 
+  const playBtn = card.querySelector("[data-ayah-play]");
+  if (playBtn) {
+    playBtn.addEventListener("click", () => {
+      playAyahAudio(verse.ayah).catch((error) => {
+        pageInfoEl.textContent = `Audio error: ${error.message}`;
+      });
+    });
+  }
+
   return card;
+}
+
+async function getAyahAudioUrl(verseKey) {
+  if (ayahAudioCache.has(verseKey)) {
+    return ayahAudioCache.get(verseKey);
+  }
+
+  const payload = await getJson(`${quranApiBase}/recitations/7/by_ayah/${verseKey}`);
+  const file = payload.audio_files?.[0]?.url;
+  if (!file) {
+    throw new Error(`No audio for ${verseKey}`);
+  }
+  const absoluteUrl = file.startsWith("http") ? file : `https://audio.qurancdn.com/${file}`;
+  ayahAudioCache.set(verseKey, absoluteUrl);
+  return absoluteUrl;
+}
+
+async function playAyahAudio(ayah) {
+  if (!currentSurah) {
+    return;
+  }
+  const verseKey = `${currentSurah.id}:${ayah}`;
+  const audioUrl = await getAyahAudioUrl(verseKey);
+
+  if (currentAudio) {
+    currentAudio.pause();
+    currentAudio.currentTime = 0;
+  }
+
+  currentAudio = new Audio(audioUrl);
+  currentAudio.play();
 }
 
 function appendTranslationBlock(card, resourceName, text) {
@@ -564,14 +615,7 @@ async function init() {
   populateChapterPages();
   await renderCurrentPage();
 
-  const preferredFeature = savedPrefs?.currentFeature;
-  if (preferredFeature === "reading" || preferredFeature === "verse") {
-    showFeature(preferredFeature);
-  } else if (preferredFeature === "home") {
-    showFeature("verse");
-  } else {
-    showFeature("verse");
-  }
+  showFeature("verse");
 }
 
 appTabs.forEach((tab) => {

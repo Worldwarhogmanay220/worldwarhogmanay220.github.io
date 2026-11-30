@@ -1,11 +1,5 @@
 * {
   box-sizing: border-box;
-  border-top: 1px solid var(--line);
-  padding-top: 10px;
-}
-
-.reading-options[hidden] {
-  display: none;
 }
 
 :root {
@@ -163,23 +157,18 @@ body {
   display: block;
 }
 
-.controls {
-  display: grid;
-  grid-template-columns: 1fr;
-  gap: 10px;
-  margin: 14px 0 18px;
-  background: var(--surface);
-  padding: 16px;
-  border: 1px solid var(--line);
-  border-radius: 10px;
-}
-
 .settings-btn {
-  align-self: end;
-  justify-self: start;
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  padding: 0;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
+  justify-content: center;
+}
+
+.settings-btn i {
+  font-size: 16px;
 }
 
 .app-top {
@@ -192,6 +181,31 @@ body {
 
 .app-quran-select {
   margin-bottom: 10px;
+}
+
+.visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  border: 0;
+}
+
+.reader-toolbar {
+  margin-top: 10px;
+  display: grid;
+  grid-template-columns: 1fr 1fr auto;
+  gap: 8px;
+  align-items: center;
+}
+
+.compact-field select {
+  border-radius: 999px;
+  padding: 10px 14px;
+  border-color: #cfe0fb;
 }
 
 .app-tabs {
@@ -230,6 +244,21 @@ body {
 .field {
   display: grid;
   gap: 6px;
+}
+
+.reading-options {
+  margin: 10px 0 14px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  padding: 12px;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+
+.reading-options[hidden] {
+  display: none;
 }
 
 .verses-viewport {
@@ -352,18 +381,19 @@ button:hover {
 }
 
 .verse-number {
-  font-size: 12px;
-  color: #64748b;
+  font-size: 13px;
+  color: #2f4b77;
   margin-bottom: 8px;
+  font-weight: 600;
 }
 
 .arabic {
   direction: rtl;
-  font-family: "Amiri Quran", "Noto Naskh Arabic", "Amiri", serif;
-  font-size: 34px;
-  line-height: 1.8;
+  font-family: "Scheherazade New", "Amiri Quran", "Noto Naskh Arabic", serif;
+  font-size: 40px;
+  line-height: 1.9;
   margin: 2px 0 12px;
-  color: #1e3a8a;
+  color: #0f2f78;
 }
 
 .english {
@@ -436,9 +466,11 @@ button:hover {
   margin-top: 8px;
   display: flex;
   justify-content: flex-end;
+  gap: 8px;
 }
 
-.ayah-bookmark-btn {
+.ayah-bookmark-btn,
+.ayah-play-btn {
   width: 34px;
   height: 34px;
   border-radius: 999px;
@@ -451,7 +483,8 @@ button:hover {
   padding: 0;
 }
 
-.ayah-bookmark-btn i {
+.ayah-bookmark-btn i,
+.ayah-play-btn i {
   font-size: 15px;
 }
 
@@ -505,20 +538,8 @@ input[type="checkbox"] {
     grid-template-columns: 1fr 1fr;
   }
 
-  .controls {
-    grid-template-columns: 1fr 1fr;
-    align-items: end;
-  }
-
   .reading-options {
-    grid-column: 1 / -1;
-    display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 10px;
-  }
-
-  .actions {
-    grid-column: 1 / -1;
   }
 }
 
@@ -531,17 +552,8 @@ input[type="checkbox"] {
     max-width: 520px;
   }
 
-  .controls {
-    grid-template-columns: 1fr 1fr;
-    align-items: end;
-  }
-
-  .actions {
-    grid-column: auto;
-  }
-
   .arabic {
-    font-size: 36px;
+    font-size: 42px;
   }
 
   .side-page-btn {

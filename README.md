@@ -24,6 +24,7 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
   - Side Previous/Next controls + swipe support
   - Toggle translation/tafsir on verse mode with multiple selection
   - Public icon set and Quran-style Arabic typography
+  - Play button for each ayah (per-ayah recitation)
   - Per-ayah bookmark icon (no page-level bookmark button)
   - Touch swipe: right-to-left for next page, left-to-right for previous page
 - **Responsive UI**: optimized layout for mobile, tablet, and desktop.
