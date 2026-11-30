@@ -2,6 +2,190 @@
   box-sizing: border-box;
 }
 
+.home-eyebrow {
+  margin: 0 0 5px;
+  color: #526581;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.random-ayah-card {
+  max-width: 760px;
+  margin-top: 18px;
+  padding: 22px;
+  border: 1px solid #dfe7f3;
+  border-radius: 14px;
+  background: linear-gradient(145deg, #ffffff, #f8fbff);
+  transition: opacity 120ms ease;
+}
+
+.random-ayah-card.is-loading,
+.search-results.is-loading {
+  opacity: 0.55;
+}
+
+.random-ayah-reference {
+  margin: 0 0 14px;
+  color: #44618b;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.random-ayah-arabic {
+  direction: rtl;
+  margin: 0 0 16px;
+  color: #0f2f78;
+  font-family: "Scheherazade New", "Amiri Quran", "Noto Naskh Arabic", serif;
+  font-size: clamp(28px, 4vw, 40px);
+  line-height: 1.9;
+}
+
+.random-ayah-translation {
+  font-size: 16px;
+}
+
+.random-ayah-read {
+  margin-top: 18px;
+}
+
+.text-btn {
+  margin: 10px 0 0;
+  padding: 7px 0;
+  border: 0;
+  background: transparent;
+  color: var(--brand-deep);
+  font-weight: 600;
+}
+
+.text-btn:hover {
+  background: transparent;
+  color: #123d8f;
+  text-decoration: underline;
+}
+
+.home-summary {
+  margin: 20px 0 12px;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.search-card {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: clamp(16px, 4vw, 28px);
+  border: 1px solid #dfe7f3;
+  border-radius: 14px;
+  background: #ffffff;
+}
+
+.search-card-heading h2 {
+  margin: 0 0 8px;
+}
+
+.search-input-wrap {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 6px 7px 6px 14px;
+  border: 1px solid #cfdcf0;
+  border-radius: 12px;
+  background: #f8fbff;
+}
+
+.search-input-wrap input {
+  width: 100%;
+  border: 0;
+  outline: 0;
+  background: transparent;
+}
+
+.search-input-wrap button {
+  padding: 9px 16px;
+  border-radius: 9px;
+}
+
+.search-status {
+  min-height: 20px;
+  margin: 10px 0;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.search-results {
+  display: grid;
+  gap: 10px;
+  transition: opacity 120ms ease;
+}
+
+.search-result {
+  display: grid;
+  gap: 8px;
+  padding: 16px;
+  border: 1px solid #e1e9f5;
+  border-radius: 12px;
+  background: #ffffff;
+  color: var(--text);
+  text-align: left;
+}
+
+.search-result:hover {
+  background: #f7faff;
+}
+
+.search-result-surah {
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+}
+
+.search-result-ref {
+  color: #2b5ca4;
+  font-size: 13px;
+  font-weight: 700;
+}
+
+.search-result-arabic,
+.arabic-name {
+  direction: rtl;
+  font-family: "Scheherazade New", "Amiri Quran", "Noto Naskh Arabic", serif;
+}
+
+.search-result-arabic {
+  color: #0f2f78;
+  font-size: 24px;
+  line-height: 1.75;
+}
+
+.search-result-translation {
+  color: #334155;
+  line-height: 1.55;
+}
+
+.reader-status {
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  max-width: min(360px, calc(100vw - 36px));
+  margin: 0;
+  padding: 0;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #ffffff;
+  font-size: 13px;
+  z-index: 100;
+}
+
+.reader-status:not(:empty) {
+  padding: 10px 14px;
+}
+
+.reader-error {
+  color: #b42318;
+}
+
 :root {
   --bg: #ffffff;
   --surface: #ffffff;
@@ -41,6 +225,13 @@ body {
   position: sticky;
   top: 0;
   z-index: 60;
+  transform: translateY(0);
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.site-header.header-hidden {
+  transform: translateY(calc(-100% - 12px));
+  box-shadow: none;
 }
 
 .brand-row {
@@ -193,6 +384,26 @@ body {
   position: sticky;
   top: var(--sticky-header-height);
   z-index: 40;
+  transition: top 180ms ease, padding 180ms ease, box-shadow 180ms ease;
+}
+
+.app-top.is-compact {
+  padding-top: 5px;
+  padding-bottom: 6px;
+  box-shadow: 0 5px 14px rgba(15, 23, 42, 0.07);
+}
+
+.app-top.is-compact .app-tab {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+
+.app-top.is-compact .reader-toolbar {
+  margin-top: 4px;
+}
+
+.app-top.is-compact .surah-menu-toggle {
+  font-size: 23px;
 }
 
 .app-quran-select {
@@ -237,9 +448,13 @@ body {
   display: none;
 }
 
+.reader-toolbar .verse-select-field.is-visible {
+  display: block;
+}
+
 .app-tabs {
   display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: 8px;
 }
 
@@ -753,5 +968,50 @@ input[type="checkbox"] {
 
   .side-page-btn-right {
     right: -50px;
+  }
+}
+
+@media (max-width: 599px) {
+  .app-tab {
+    flex-direction: column;
+    gap: 3px;
+    font-size: 11px;
+  }
+
+  .app-tabs {
+    gap: 2px;
+  }
+
+  .reader-page-info {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 4px;
+  }
+
+  .search-result-surah {
+    grid-template-columns: auto 1fr;
+  }
+
+  .search-result-surah .arabic-name {
+    grid-column: 2;
+  }
+
+  .search-input-wrap {
+    grid-template-columns: auto minmax(0, 1fr);
+  }
+
+  .search-input-wrap button {
+    grid-column: 1 / -1;
+  }
+
+  .arabic {
+    font-size: 34px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .site-header,
+  .app-top {
+    transition: none;
   }
 }

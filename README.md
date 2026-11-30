@@ -14,9 +14,10 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 ## Features
 
 - **Quran Reader page** includes:
-  - 3 top tabs: Home, Verse by Verse, Reading
+  - 4 top tabs: Home, Verse by Verse, Reading, Search
+  - Random ayah with English translation and open-in-context action
   - Quran selector on top
-  - Verse by Verse tab for single-ayah navigation with translation/tafsir options
+  - Verse by Verse tab for full or paged ayah lists with translation/tafsir options
   - Verse mode includes a Settings button to show/hide translation and tafsir selectors
   - Reading tab for simple paged mode (10 ayat)
   - Surah selection and chapter page/ayah selection
@@ -26,6 +27,9 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
   - Public icon set and Quran-style Arabic typography
   - Play button for each ayah (per-ayah recitation)
   - Per-ayah bookmark icon (no page-level bookmark button)
+  - Per-ayah share action
+  - Quran search with direct navigation to surah and ayah results
+  - Scroll-aware header auto-hide/minimize behavior
   - Touch swipe: right-to-left for next page, left-to-right for previous page
 - **Responsive UI**: optimized layout for mobile, tablet, and desktop.
 - **Device-friendly menu**: 3-line (hamburger) menu toggle across all pages.
@@ -37,6 +41,7 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 ### 1) Top Navigation and Context
 - Sticky top area during scroll.
 - Separate global header (brand/menu) with slightly different background color.
+- Global header hides while scrolling down and returns when scrolling up.
 - Sticky context row showing:
   - current page number
   - juz / hizb style context
@@ -45,6 +50,7 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
   - Home
   - Verse by Verse
   - Reading
+  - Search
 
 ### 2) Surah Navigation
 - Surah navigation should open as a hover/dropdown panel (not plain select only).
@@ -81,6 +87,7 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 
 ### 7) Sticky/Scroll Behavior
 - Sticky sections must not overlap content.
+- Reader top bar must compact while scrolling down and restore while scrolling up.
 - Sticky top offsets must account for:
   - global header
   - tab/surah navigation row
@@ -93,6 +100,7 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 
 ### 9) Data/Content Requirements
 - Surah metadata, Arabic text, translation, tafsir from API.
+- Random ayah and text search from API.
 - Word-by-word source integration kept as backlog item (QuranWBW).
 
 ### 10) Persistence Requirements

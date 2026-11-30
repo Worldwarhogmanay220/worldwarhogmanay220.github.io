@@ -22,6 +22,8 @@ const nextPageSideBtn = document.getElementById("nextPageSideBtn");
 const homeSummary = document.getElementById("homeSummary");
 const openReadBtn = document.getElementById("openReadBtn");
 const readerHeading = document.getElementById("readerHeading");
+const siteHeader = document.querySelector(".site-header");
+const appTop = document.querySelector(".app-top");
 const readerSettingsToggle = document.getElementById("readerSettingsToggle");
 const surahMenu = document.getElementById("surahMenu");
 const surahMenuToggle = document.getElementById("surahMenuToggle");
@@ -36,6 +38,14 @@ const appTabs = Array.from(document.querySelectorAll(".app-tab"));
 const readingOptions = document.getElementById("readingOptions");
 const homeFeature = document.getElementById("feature-home");
 const readerFeature = document.getElementById("feature-reader");
+const searchFeature = document.getElementById("feature-search");
+const randomAyahCard = document.getElementById("randomAyahCard");
+const refreshRandomAyahBtn = document.getElementById("refreshRandomAyahBtn");
+const quranSearchInput = document.getElementById("quranSearchInput");
+const quranSearchBtn = document.getElementById("quranSearchBtn");
+const quranSearchStatus = document.getElementById("quranSearchStatus");
+const quranSearchResults = document.getElementById("quranSearchResults");
+const readerStatus = document.getElementById("readerStatus");
 
 let surahs = [];
 let currentSurah = null;
@@ -56,6 +66,10 @@ let currentAudio = null;
 let playingAyahKey = null;
 let toolbarAyah = null;
 let versePageSizeSetting = "all";
+let searchTimer = null;
+let searchRequestId = 0;
+let lastScrollY = window.scrollY;
+let scrollFrame = 0;
 
 function loadReaderPrefs() {
   try {
@@ -117,7 +131,10 @@ function updateReaderUiForMode() {
     navSelectLabel.textContent = readingMode === "verse" ? "All Ayat" : "Page";
   }
   if (navSelectField) {
-    navSelectField.hidden = readingMode === "verse";
+    const showPageSelector = currentFeature === "reading" && readingMode === "page";
+    navSelectField.hidden = !showPageSelector;
+    navSelectField.classList.toggle("is-visible", showPageSelector);
+    chapterPageSelect.setAttribute("aria-label", `${readingMode === "page" ? "Page" : "Ayah"} selector`);
   }
   if (readingOptions) {
     readingOptions.hidden = readingMode !== "verse" || !settingsOpen;
@@ -140,14 +157,17 @@ function showFeature(featureKey) {
   updateReaderUiForMode();
 
   appTabs.forEach((tab) => {
-    tab.classList.toggle("active", tab.dataset.feature === featureKey);
+    const active = tab.dataset.feature === featureKey;
+    tab.classList.toggle("active", active);
+    tab.setAttribute("aria-pressed", String(active));
   });
 
   const showReader = featureKey !== "home";
-  homeFeature.classList.toggle("active", !showReader);
-  readerFeature.classList.toggle("active", showReader);
+  homeFeature.classList.toggle("active", featureKey === "home");
+  readerFeature.classList.toggle("active", showReader && featureKey !== "search");
+  searchFeature?.classList.toggle("active", featureKey === "search");
 
-  if (showReader) {
+  if (showReader && featureKey !== "search") {
     populateChapterPages();
     renderCurrentPage().catch((error) => {
       versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
@@ -155,6 +175,12 @@ function showFeature(featureKey) {
   }
 
   saveReaderPrefs();
+}
+
+function setReaderStatus(message) {
+  if (readerStatus) {
+    readerStatus.textContent = message || "";
+  }
 }
 
 function populateSurahSelect() {
@@ -180,7 +206,11 @@ function renderSurahMenuList(list) {
     if (currentSurah && currentSurah.id === entry.id) {
       item.classList.add("active");
     }
-    item.innerHTML = `<span>${entry.id}</span><span>${entry.nameSimple}</span>`;
+    const number = document.createElement("span");
+    number.textContent = String(entry.id);
+    const name = document.createElement("span");
+    name.textContent = entry.nameSimple;
+    item.append(number, name);
     item.addEventListener("click", () => {
       surahSelect.value = String(entry.id);
       onSurahChange().catch((error) => {
@@ -263,6 +293,7 @@ function populateResourceOptions(selectEl, resources, defaultIds) {
 function createVerseCard(verse) {
   const card = document.createElement("article");
   card.className = "verse";
+  card.dataset.ayah = String(verse.ayah);
   const bookmarkId = `${currentSurah.id}:${verse.ayah}`;
   const ayahKey = `${currentSurah.id}:${verse.ayah}`;
   const isMarked = bookmarks.some((item) => item.id === bookmarkId);
@@ -290,6 +321,15 @@ function createVerseCard(verse) {
       >
         <i class="bi ${bookmarkIcon}" aria-hidden="true"></i>
       </button>
+      <button
+        type="button"
+        class="ayah-icon-btn ayah-share-btn"
+        data-ayah-share="${verse.ayah}"
+        aria-label="Share ayah ${verse.ayah}"
+        title="Share ayah ${verse.ayah}"
+      >
+        <i class="bi bi-share" aria-hidden="true"></i>
+      </button>
     </div>
   `;
 
@@ -314,7 +354,28 @@ function createVerseCard(verse) {
     });
   }
 
+  const shareBtn = card.querySelector("[data-ayah-share]");
+  if (shareBtn) {
+    shareBtn.addEventListener("click", () => {
+      shareAyah(verse).catch((error) => setReaderStatus(`Could not share ayah: ${error.message}`));
+    });
+  }
+
   return card;
+}
+
+async function shareAyah(verse) {
+  const verseRef = `${currentSurah.id}:${verse.ayah}`;
+  const shareText = `${verse.arabic}\n\n${verseRef}`;
+  const shareUrl = `${location.origin}${location.pathname}?surah=${currentSurah.id}&ayah=${verse.ayah}`;
+  if (navigator.share) {
+    await navigator.share({ title: `Quraanly ${verseRef}`, text: shareText, url: shareUrl });
+  } else if (navigator.clipboard) {
+    await navigator.clipboard.writeText(`${shareText}\n${shareUrl}`);
+    setReaderStatus(`Copied ayah ${verseRef}`);
+  } else {
+    throw new Error("Sharing is not supported by this browser.");
+  }
 }
 
 function refreshAyahPlayIcons() {
@@ -456,6 +517,7 @@ function toggleAyahBookmark(verse) {
 
   saveBookmarks();
   updateTopBookmarkIcon();
+  setReaderStatus(existingIndex >= 0 ? `Removed bookmark ${bookmark.id}` : `Bookmarked ayah ${bookmark.id}`);
 }
 
 function updateTopBookmarkIcon() {
@@ -465,6 +527,8 @@ function updateTopBookmarkIcon() {
   const id = `${currentSurah.id}:${toolbarAyah}`;
   const marked = bookmarks.some((item) => item.id === id);
   topBookmarkIcon.className = `bi ${marked ? "bi-bookmark-fill" : "bi-bookmark"}`;
+  topBookmarkBtn?.setAttribute("aria-pressed", String(marked));
+  topBookmarkBtn?.setAttribute("aria-label", `${marked ? "Remove bookmark from" : "Bookmark"} current ayah ${id}`);
 }
 
 async function getArabicChapterVerses(chapterNumber) {
@@ -474,13 +538,14 @@ async function getArabicChapterVerses(chapterNumber) {
   }
 
   const payload = await getJson(
-    `${quranApiBase}/quran/verses/uthmani?chapter_number=${chapterNumber}`
+    `${quranApiBase}/verses/by_chapter/${chapterNumber}?fields=text_uthmani,page_number&per_page=300`
   );
   const verses = (payload.verses || []).map((item) => {
     const ayah = Number(String(item.verse_key || "").split(":")[1] || 0);
     return {
       ayah,
-      arabic: item.text_uthmani || ""
+      arabic: item.text_uthmani || "",
+      pageNumber: Number(item.page_number) || null
     };
   });
   arabicChapterCache.set(cacheKey, verses);
@@ -613,8 +678,8 @@ async function renderCurrentPage() {
       : `Page ${safePage} of ${totalPages} | Ayat ${start + 1}-${end} | Total Ayat ${totalAyat}`;
 
   if (topPageInfo) {
-    const surahStartPage = currentSurah.startPage || 1;
-    topPageInfo.textContent = readingMode === "verse" ? `Page ${surahStartPage}` : `Page ${safePage}`;
+    const visiblePage = visibleAyat[0]?.pageNumber || currentSurah.startPage || 1;
+    topPageInfo.textContent = `Page ${visiblePage}`;
   }
   if (topSubInfo) {
     topSubInfo.textContent =
@@ -709,6 +774,235 @@ function onTouchEnd(event) {
   goToPreviousPage();
 }
 
+async function loadRandomAyah() {
+  if (!randomAyahCard) {
+    return;
+  }
+
+  randomAyahCard.classList.add("is-loading");
+  try {
+    const payload = await getJson(
+      `${quranApiBase}/verses/random?translations=${defaultTranslationIds[0]}&fields=text_uthmani`
+    );
+    const verse = payload.verse;
+    if (!verse?.verse_key || !verse.text_uthmani) {
+      throw new Error("No random ayah was returned.");
+    }
+    const translation = stripHtml(verse.translations?.[0]?.text || "");
+    const surahNumber = Number(String(verse.verse_key).split(":")[0]);
+    const ayahNumber = Number(String(verse.verse_key).split(":")[1]);
+    const surah = surahs.find((entry) => entry.id === surahNumber);
+
+    randomAyahCard.replaceChildren();
+    const reference = document.createElement("p");
+    reference.className = "random-ayah-reference";
+    reference.textContent = `${surahNumber}. ${surah?.nameSimple || "Surah"} • Ayah ${ayahNumber}`;
+
+    const arabic = document.createElement("p");
+    arabic.className = "random-ayah-arabic";
+    arabic.textContent = verse.text_uthmani;
+
+    const english = document.createElement("p");
+    english.className = "random-ayah-translation english";
+    english.textContent = translation || "Translation unavailable.";
+
+    const readButton = document.createElement("button");
+    readButton.type = "button";
+    readButton.className = "secondary-btn random-ayah-read";
+    readButton.textContent = `Read ${verse.verse_key} in context`;
+    readButton.addEventListener("click", () => {
+      openAyahInReader(surahNumber, ayahNumber).catch((error) => {
+        setReaderStatus(`Could not open ayah: ${error.message}`);
+      });
+    });
+
+    randomAyahCard.append(reference, arabic, english, readButton);
+  } catch (error) {
+    randomAyahCard.innerHTML = `<p class="reader-error">Could not load an ayah: ${error.message}</p>`;
+  } finally {
+    randomAyahCard.classList.remove("is-loading");
+  }
+}
+
+function searchSurahMatch(query) {
+  const normalized = query.trim().toLowerCase();
+  return surahs.filter(
+    (surah) =>
+      surah.nameSimple.toLowerCase().includes(normalized) ||
+      surah.nameArabic.includes(normalized) ||
+      String(surah.id) === normalized
+  );
+}
+
+async function runQuranSearch() {
+  const query = quranSearchInput?.value.trim() || "";
+  if (!quranSearchResults || !quranSearchStatus) {
+    return;
+  }
+  if (query.length < 2) {
+    quranSearchStatus.textContent = "Enter at least 2 characters.";
+    quranSearchResults.replaceChildren();
+    return;
+  }
+
+  const requestId = ++searchRequestId;
+  quranSearchStatus.textContent = "Searching...";
+  quranSearchResults.classList.add("is-loading");
+  try {
+    const payload = await getJson(
+      `${quranApiBase}/search?q=${encodeURIComponent(query)}&size=20&page=1&language=en`
+    );
+    if (requestId !== searchRequestId) {
+      return;
+    }
+
+    const apiResults = payload.search?.results || [];
+    quranSearchResults.replaceChildren();
+    const surahMatches = searchSurahMatch(query);
+
+    surahMatches.forEach((surah) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "search-result search-result-surah";
+      const reference = document.createElement("span");
+      reference.className = "search-result-ref";
+      reference.textContent = `Surah ${surah.id}`;
+      const name = document.createElement("strong");
+      name.textContent = surah.nameSimple;
+      const arabic = document.createElement("span");
+      arabic.className = "arabic-name";
+      arabic.textContent = surah.nameArabic;
+      button.append(reference, name, arabic);
+      button.addEventListener("click", () => {
+        openAyahInReader(surah.id, 1).catch((error) => {
+          setReaderStatus(`Could not open surah: ${error.message}`);
+        });
+      });
+      quranSearchResults.append(button);
+    });
+
+    apiResults.forEach((result) => {
+      const [surahId, ayah] = String(result.verse_key || "").split(":").map(Number);
+      if (!surahId || !ayah) {
+        return;
+      }
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "search-result";
+
+      const reference = document.createElement("span");
+      reference.className = "search-result-ref";
+      reference.textContent = result.verse_key;
+      const arabic = document.createElement("span");
+      arabic.className = "search-result-arabic";
+      arabic.textContent = result.text || "";
+      const translation = document.createElement("span");
+      translation.className = "search-result-translation";
+      translation.textContent = stripHtml(result.translations?.[0]?.text || "");
+      button.append(reference, arabic, translation);
+      button.addEventListener("click", () => {
+        openAyahInReader(surahId, ayah).catch((error) => {
+          setReaderStatus(`Could not open ayah: ${error.message}`);
+        });
+      });
+      quranSearchResults.append(button);
+    });
+
+    const resultCount = surahMatches.length + apiResults.length;
+    quranSearchStatus.textContent = resultCount
+      ? `${resultCount} result${resultCount === 1 ? "" : "s"}`
+      : `No results for "${query}".`;
+  } catch (error) {
+    if (requestId === searchRequestId) {
+      quranSearchStatus.textContent = `Search failed: ${error.message}`;
+      quranSearchResults.replaceChildren();
+    }
+  } finally {
+    if (requestId === searchRequestId) {
+      quranSearchResults.classList.remove("is-loading");
+    }
+  }
+}
+
+async function openAyahInReader(surahId, ayah) {
+  surahSelect.value = String(surahId);
+  await onSurahChange();
+  showFeature("verse");
+  const size =
+    versePageSizeSetting === "all"
+      ? currentSurah.verses.length
+      : Math.max(1, Number(versePageSizeSetting) || currentSurah.verses.length);
+  currentPage = Math.max(1, Math.ceil(ayah / size));
+  populateChapterPages();
+  await renderCurrentPage();
+  saveReaderPrefs();
+  document.querySelector(`.verse[data-ayah="${ayah}"]`)?.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
+function updateStickyMeasurements() {
+  const root = document.documentElement;
+  const hiddenHeader = siteHeader?.classList.contains("header-hidden");
+  const headerHeight = hiddenHeader ? 0 : siteHeader?.getBoundingClientRect().height || 0;
+  const appTopHeight = appTop?.getBoundingClientRect().height || 0;
+  root.style.setProperty("--sticky-header-height", `${headerHeight}px`);
+  root.style.setProperty("--sticky-app-top-height", `${appTopHeight}px`);
+}
+
+function updateFocusedAyah() {
+  if (currentFeature === "home" || currentFeature === "search") {
+    return;
+  }
+  const anchor = (appTop?.getBoundingClientRect().height || 0) + 12;
+  const cards = Array.from(document.querySelectorAll(".verse"));
+  const focused =
+    cards.find((card) => card.getBoundingClientRect().bottom > anchor) || cards.at(-1);
+  const ayah = Number(focused?.dataset.ayah);
+  if (ayah && ayah !== toolbarAyah) {
+    toolbarAyah = ayah;
+    updateTopBookmarkIcon();
+    const verse = currentSurah?.verses.find((entry) => entry.ayah === ayah);
+    if (topPageInfo && verse?.pageNumber) {
+      topPageInfo.textContent = `Page ${verse.pageNumber}`;
+    }
+  }
+}
+
+function onReaderScroll() {
+  if (window.scrollY < 32) {
+    siteHeader?.classList.remove("header-hidden");
+    appTop?.classList.remove("is-compact");
+    document.body.classList.remove("reader-header-hidden");
+    lastScrollY = window.scrollY;
+    updateStickyMeasurements();
+    updateFocusedAyah();
+    return;
+  }
+
+  if (scrollFrame) {
+    return;
+  }
+  scrollFrame = requestAnimationFrame(() => {
+    const currentY = window.scrollY;
+    const delta = currentY - lastScrollY;
+    if (delta < -2) {
+      siteHeader?.classList.remove("header-hidden");
+      appTop?.classList.remove("is-compact");
+      document.body.classList.remove("reader-header-hidden");
+    } else if (currentY > 100 && delta > 2) {
+      siteHeader?.classList.add("header-hidden");
+      appTop?.classList.add("is-compact");
+      document.body.classList.add("reader-header-hidden");
+    }
+    lastScrollY = currentY;
+    updateStickyMeasurements();
+    updateFocusedAyah();
+    scrollFrame = 0;
+  });
+}
+
 async function loadResources() {
   const translationsPayload = await getJson(`${quranApiBase}/resources/translations?language=en`);
   translationResources = (translationsPayload.translations || [])
@@ -785,7 +1079,18 @@ async function init() {
   populateChapterPages();
   await renderCurrentPage();
 
-  showFeature("verse");
+  const requestedFeature = ["home", "verse", "reading", "search"].includes(savedPrefs?.currentFeature)
+    ? savedPrefs.currentFeature
+    : "home";
+  showFeature(requestedFeature);
+  loadRandomAyah();
+  updateStickyMeasurements();
+
+  const requestedSurah = Number(new URLSearchParams(location.search).get("surah"));
+  const requestedAyah = Number(new URLSearchParams(location.search).get("ayah"));
+  if (requestedSurah && requestedAyah) {
+    await openAyahInReader(requestedSurah, requestedAyah);
+  }
 }
 
 appTabs.forEach((tab) => {
@@ -795,6 +1100,9 @@ appTabs.forEach((tab) => {
 });
 
 openReadBtn.addEventListener("click", () => showFeature("verse"));
+refreshRandomAyahBtn?.addEventListener("click", () => {
+  loadRandomAyah().catch((error) => setReaderStatus(error.message));
+});
 if (surahMenuToggle) {
   surahMenuToggle.addEventListener("click", (event) => {
     event.stopPropagation();
@@ -896,7 +1204,25 @@ if (versesViewport) {
   versesViewport.addEventListener("touchstart", onTouchStart, { passive: true });
   versesViewport.addEventListener("touchend", onTouchEnd, { passive: true });
 }
+quranSearchBtn?.addEventListener("click", runQuranSearch);
+quranSearchInput?.addEventListener("input", () => {
+  clearTimeout(searchTimer);
+  searchTimer = setTimeout(runQuranSearch, 350);
+});
+quranSearchInput?.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") {
+    event.preventDefault();
+    runQuranSearch();
+  }
+});
+window.addEventListener("scroll", onReaderScroll, { passive: true });
+window.addEventListener("resize", updateStickyMeasurements);
+if ("ResizeObserver" in window) {
+  new ResizeObserver(updateStickyMeasurements).observe(appTop);
+  new ResizeObserver(updateStickyMeasurements).observe(siteHeader);
+}
 
 init().catch((error) => {
   versesEl.innerHTML = `<p>Reader startup error: ${error.message}</p>`;
+  setReaderStatus(`Reader startup error: ${error.message}`);
 });

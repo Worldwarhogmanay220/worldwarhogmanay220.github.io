@@ -59,6 +59,10 @@
             <i class="bi bi-journals" aria-hidden="true"></i>
             <span>Reading</span>
           </button>
+          <button class="app-tab" type="button" data-feature="search">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <span>Search</span>
+          </button>
         </nav>
 
         <section class="reader-toolbar">
@@ -86,7 +90,13 @@
             <label id="navSelectLabel" class="visually-hidden" for="chapterPageSelect">Ayah</label>
             <select id="chapterPageSelect" aria-label="Ayah selector"></select>
           </div>
-          <button id="readerSettingsToggle" type="button" class="secondary-btn settings-btn">
+          <button
+            id="readerSettingsToggle"
+            type="button"
+            class="secondary-btn settings-btn"
+            aria-label="Reader settings"
+            title="Reader settings"
+          >
             <i class="bi bi-gear" aria-hidden="true"></i>
           </button>
         </section>
@@ -94,8 +104,16 @@
 
       <section id="feature-home" class="app-feature active">
         <article class="content-card">
-          <h2>Home</h2>
-          <p id="homeSummary" class="english"></p>
+          <p class="home-eyebrow">Ayah of the moment</p>
+          <h2>Start with a verse</h2>
+          <div id="randomAyahCard" class="random-ayah-card" aria-live="polite">
+            <p class="random-ayah-arabic">Loading an ayah...</p>
+          </div>
+          <button id="refreshRandomAyahBtn" type="button" class="text-btn">
+            <i class="bi bi-arrow-clockwise" aria-hidden="true"></i>
+            Another ayah
+          </button>
+          <p id="homeSummary" class="home-summary english"></p>
           <button id="openReadBtn" type="button" class="secondary-btn">
             <i class="bi bi-book" aria-hidden="true"></i>
             Open Verse by Verse
@@ -169,6 +187,26 @@
           </button>
         </section>
       </section>
+
+      <section id="feature-search" class="app-feature">
+        <article class="search-card">
+          <div class="search-card-heading">
+            <p class="home-eyebrow">Quran search</p>
+            <h2>Search the Quran</h2>
+            <p class="english">Search Arabic words, English translations, surah names, or a reference such as 2:255.</p>
+          </div>
+          <label class="visually-hidden" for="quranSearchInput">Search the Quran</label>
+          <div class="search-input-wrap">
+            <i class="bi bi-search" aria-hidden="true"></i>
+            <input id="quranSearchInput" type="search" placeholder="Try mercy, 2:255, or patient" autocomplete="off" />
+            <button id="quranSearchBtn" type="button">Search</button>
+          </div>
+          <p id="quranSearchStatus" class="search-status" aria-live="polite"></p>
+          <div id="quranSearchResults" class="search-results"></div>
+        </article>
+      </section>
+
+      <p id="readerStatus" class="reader-status" role="status" aria-live="polite"></p>
     </main>
 
     <script src="nav.js"></script>
