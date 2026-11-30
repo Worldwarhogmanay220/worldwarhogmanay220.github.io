@@ -42,6 +42,7 @@ const translationCache = new Map();
 const tafsirCache = new Map();
 const ayahAudioCache = new Map();
 let currentAudio = null;
+let playingAyahKey = null;
 
 function loadReaderPrefs() {
   try {
@@ -182,6 +183,7 @@ function createVerseCard(verse) {
   const card = document.createElement("article");
   card.className = "verse";
   const bookmarkId = `${currentSurah.id}:${verse.ayah}`;
+  const ayahKey = `${currentSurah.id}:${verse.ayah}`;
   const isMarked = bookmarks.some((item) => item.id === bookmarkId);
   const bookmarkIcon = isMarked ? "bi-bookmark-fill" : "bi-bookmark";
   card.innerHTML = `
@@ -192,6 +194,7 @@ function createVerseCard(verse) {
         type="button"
         class="ayah-play-btn"
         data-ayah-play="${verse.ayah}"
+        data-ayah-key="${ayahKey}"
         aria-label="Play ayah ${verse.ayah}"
         title="Play ayah ${verse.ayah}"
       >
@@ -233,6 +236,23 @@ function createVerseCard(verse) {
   return card;
 }
 
+function refreshAyahPlayIcons() {
+  const playButtons = Array.from(document.querySelectorAll(".ayah-play-btn"));
+  playButtons.forEach((button) => {
+    const icon = button.querySelector("i");
+    const isPlaying =
+      Boolean(currentAudio) &&
+      !currentAudio.paused &&
+      button.dataset.ayahKey === playingAyahKey;
+    if (icon) {
+      icon.className = `bi ${isPlaying ? "bi-pause-fill" : "bi-play-fill"}`;
+    }
+    const ayah = button.dataset.ayahPlay || "";
+    button.setAttribute("aria-label", `${isPlaying ? "Pause" : "Play"} ayah ${ayah}`);
+    button.setAttribute("title", `${isPlaying ? "Pause" : "Play"} ayah ${ayah}`);
+  });
+}
+
 async function getAyahAudioUrl(verseKey) {
   if (ayahAudioCache.has(verseKey)) {
     return ayahAudioCache.get(verseKey);
@@ -253,15 +273,33 @@ async function playAyahAudio(ayah) {
     return;
   }
   const verseKey = `${currentSurah.id}:${ayah}`;
-  const audioUrl = await getAyahAudioUrl(verseKey);
+  if (currentAudio && playingAyahKey === verseKey && !currentAudio.paused) {
+    currentAudio.pause();
+    playingAyahKey = null;
+    refreshAyahPlayIcons();
+    return;
+  }
 
   if (currentAudio) {
     currentAudio.pause();
     currentAudio.currentTime = 0;
   }
 
+  const audioUrl = await getAyahAudioUrl(verseKey);
   currentAudio = new Audio(audioUrl);
-  currentAudio.play();
+  playingAyahKey = verseKey;
+  currentAudio.onended = () => {
+    playingAyahKey = null;
+    refreshAyahPlayIcons();
+  };
+  refreshAyahPlayIcons();
+  try {
+    await currentAudio.play();
+  } catch (error) {
+    playingAyahKey = null;
+    refreshAyahPlayIcons();
+    throw error;
+  }
 }
 
 function appendTranslationBlock(card, resourceName, text) {
@@ -476,6 +514,7 @@ async function renderCurrentPage() {
       : `Page ${safePage} of ${totalPages} | Ayat ${start + 1}-${end} | Total Ayat ${totalAyat}`;
   renderHomeSummary(totalAyat);
   updateReaderUiForMode();
+  refreshAyahPlayIcons();
 
   await enrichVerseCards(visibleAyat, cards);
 }
