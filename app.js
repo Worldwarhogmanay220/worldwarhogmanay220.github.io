@@ -9,6 +9,7 @@ const surahSelect = document.getElementById("surahSelect");
 const navSelectLabel = document.getElementById("navSelectLabel");
 const chapterPageSelect = document.getElementById("chapterPageSelect");
 const navSelectField = chapterPageSelect?.closest(".compact-field");
+const versePageSizeSelect = document.getElementById("versePageSizeSelect");
 const translationSelect = document.getElementById("translationSelect");
 const tafsirSelect = document.getElementById("tafsirSelect");
 const toggleTranslation = document.getElementById("toggleTranslation");
@@ -54,6 +55,7 @@ const ayahAudioCache = new Map();
 let currentAudio = null;
 let playingAyahKey = null;
 let toolbarAyah = null;
+let versePageSizeSetting = "all";
 
 function loadReaderPrefs() {
   try {
@@ -75,6 +77,7 @@ function saveReaderPrefs() {
     readingMode,
     currentFeature,
     settingsOpen,
+    versePageSize: versePageSizeSetting,
     showTranslation: Boolean(toggleTranslation.checked),
     showTafsir: Boolean(toggleTafsir.checked),
     translationIds: getSelectedIds(translationSelect),
@@ -213,12 +216,21 @@ function populateChapterPages() {
   }
 
   if (readingMode === "verse") {
-    const option = document.createElement("option");
-    option.value = "1";
-    option.textContent = "All Ayat";
-    chapterPageSelect.append(option);
-    chapterPageSelect.value = "1";
-    currentPage = 1;
+    const configuredSize =
+      versePageSizeSetting === "all" ? currentSurah.verses.length : Number(versePageSizeSetting);
+    const versePageSize = Number.isFinite(configuredSize) && configuredSize > 0 ? configuredSize : currentSurah.verses.length;
+    const totalVersePages = Math.max(1, Math.ceil(currentSurah.verses.length / versePageSize));
+    for (let page = 1; page <= totalVersePages; page += 1) {
+      const option = document.createElement("option");
+      option.value = String(page);
+      const startAyah = (page - 1) * versePageSize + 1;
+      const endAyah = Math.min(page * versePageSize, currentSurah.verses.length);
+      option.textContent = `${startAyah}-${endAyah}`;
+      chapterPageSelect.append(option);
+    }
+    const safePage = Math.min(Math.max(1, currentPage), totalVersePages);
+    chapterPageSelect.value = String(safePage);
+    currentPage = safePage;
     return;
   }
 
@@ -564,13 +576,20 @@ async function renderCurrentPage() {
   }
 
   const totalAyat = currentSurah.verses.length;
+  const versePageSize =
+    readingMode === "verse"
+      ? versePageSizeSetting === "all"
+        ? totalAyat
+        : Math.max(1, Number(versePageSizeSetting) || totalAyat)
+      : pageSize;
   const totalPages = Math.max(1, Math.ceil(totalAyat / pageSize));
-  const maxUnits = readingMode === "verse" ? 1 : totalPages;
+  const verseTotalPages = Math.max(1, Math.ceil(totalAyat / versePageSize));
+  const maxUnits = readingMode === "verse" ? verseTotalPages : totalPages;
   const safePage = Math.min(Math.max(1, currentPage), maxUnits);
   currentPage = safePage;
 
-  const start = readingMode === "verse" ? 0 : (safePage - 1) * pageSize;
-  const end = readingMode === "verse" ? totalAyat : Math.min(start + pageSize, totalAyat);
+  const start = readingMode === "verse" ? (safePage - 1) * versePageSize : (safePage - 1) * pageSize;
+  const end = readingMode === "verse" ? Math.min(start + versePageSize, totalAyat) : Math.min(start + pageSize, totalAyat);
   const visibleAyat = currentSurah.verses.slice(start, end);
   toolbarAyah = visibleAyat[0]?.ayah || null;
 
@@ -581,7 +600,7 @@ async function renderCurrentPage() {
     return card;
   });
 
-  chapterPageSelect.value = readingMode === "verse" ? "1" : String(safePage);
+  chapterPageSelect.value = String(safePage);
   if (prevPageSideBtn) {
     prevPageSideBtn.disabled = safePage === 1;
   }
@@ -590,7 +609,7 @@ async function renderCurrentPage() {
   }
   pageInfoEl.textContent =
     readingMode === "verse"
-      ? `Ayat 1-${totalAyat} | Total Ayat ${totalAyat}`
+      ? `Page ${safePage} of ${verseTotalPages} | Ayat ${start + 1}-${end} | Total Ayat ${totalAyat}`
       : `Page ${safePage} of ${totalPages} | Ayat ${start + 1}-${end} | Total Ayat ${totalAyat}`;
 
   if (topPageInfo) {
@@ -600,7 +619,7 @@ async function renderCurrentPage() {
   if (topSubInfo) {
     topSubInfo.textContent =
       readingMode === "verse"
-        ? `${currentSurah.id}. ${currentSurah.nameSimple} • Total Ayat ${totalAyat}`
+        ? `${currentSurah.id}. ${currentSurah.nameSimple} • Ayat ${start + 1}-${end} / ${totalAyat}`
         : `Ayat ${start + 1}-${end} / Total ${totalAyat}`;
   }
   renderHomeSummary(totalAyat);
@@ -626,9 +645,6 @@ async function onSurahChange() {
 }
 
 async function onChapterPageChange() {
-  if (readingMode === "verse") {
-    return;
-  }
   currentPage = Number(chapterPageSelect.value) || 1;
   await renderCurrentPage();
   saveReaderPrefs();
@@ -735,6 +751,13 @@ async function init() {
   if (savedPrefs) {
     readingMode = savedPrefs.readingMode === "page" ? "page" : "verse";
     settingsOpen = savedPrefs.settingsOpen === true;
+    versePageSizeSetting =
+      savedPrefs.versePageSize === "all" || Number(savedPrefs.versePageSize) > 0
+        ? String(savedPrefs.versePageSize)
+        : "all";
+    if (versePageSizeSelect) {
+      versePageSizeSelect.value = versePageSizeSetting;
+    }
     toggleTranslation.checked = savedPrefs.showTranslation !== false;
     toggleTafsir.checked = savedPrefs.showTafsir === true;
 
@@ -818,6 +841,17 @@ if (readerSettingsToggle) {
   readerSettingsToggle.addEventListener("click", () => {
     settingsOpen = !settingsOpen;
     updateReaderUiForMode();
+    saveReaderPrefs();
+  });
+}
+if (versePageSizeSelect) {
+  versePageSizeSelect.addEventListener("change", () => {
+    versePageSizeSetting = versePageSizeSelect.value || "all";
+    currentPage = 1;
+    populateChapterPages();
+    renderCurrentPage().catch((error) => {
+      versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+    });
     saveReaderPrefs();
   });
 }
