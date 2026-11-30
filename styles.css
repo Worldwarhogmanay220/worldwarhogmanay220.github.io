@@ -31,6 +31,13 @@ body {
   margin: 0;
 }
 
+.site-header {
+  background: #f3f7fc;
+  border-bottom: 1px solid #dde7f5;
+  padding: 8px 10px;
+  border-radius: 10px;
+}
+
 .brand-row {
   display: flex;
   align-items: center;
@@ -240,6 +247,7 @@ body {
   background: transparent;
   color: #4a5c79;
   cursor: pointer;
+  font-weight: 600;
 }
 
 .app-tab.active {
@@ -273,6 +281,46 @@ body {
 
 .reading-options[hidden] {
   display: none;
+}
+
+.reader-page-info {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 2px 8px;
+  border-bottom: 1px solid #e7edf7;
+}
+
+.reader-page-info-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #4b5b78;
+  font-weight: 600;
+}
+
+.top-bookmark-btn {
+  width: 28px;
+  height: 28px;
+  border: none;
+  border-radius: 999px;
+  background: transparent;
+  color: #5c6f8f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+}
+
+.top-bookmark-btn:hover {
+  background: #eef4ff;
+}
+
+.reader-page-info-secondary {
+  margin: 0;
+  color: #6b7890;
+  font-size: 14px;
 }
 
 .verses-viewport {

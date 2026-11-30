@@ -22,6 +22,10 @@ const homeSummary = document.getElementById("homeSummary");
 const openReadBtn = document.getElementById("openReadBtn");
 const readerHeading = document.getElementById("readerHeading");
 const readerSettingsToggle = document.getElementById("readerSettingsToggle");
+const topPageInfo = document.getElementById("topPageInfo");
+const topSubInfo = document.getElementById("topSubInfo");
+const topBookmarkBtn = document.getElementById("topBookmarkBtn");
+const topBookmarkIcon = document.getElementById("topBookmarkIcon");
 const appTabs = Array.from(document.querySelectorAll(".app-tab"));
 const readingOptions = document.getElementById("readingOptions");
 const homeFeature = document.getElementById("feature-home");
@@ -44,6 +48,7 @@ const tafsirCache = new Map();
 const ayahAudioCache = new Map();
 let currentAudio = null;
 let playingAyahKey = null;
+let toolbarAyah = null;
 
 function loadReaderPrefs() {
   try {
@@ -391,6 +396,16 @@ function toggleAyahBookmark(verse) {
   }
 
   saveBookmarks();
+  updateTopBookmarkIcon();
+}
+
+function updateTopBookmarkIcon() {
+  if (!topBookmarkIcon || !currentSurah || !toolbarAyah) {
+    return;
+  }
+  const id = `${currentSurah.id}:${toolbarAyah}`;
+  const marked = bookmarks.some((item) => item.id === id);
+  topBookmarkIcon.className = `bi ${marked ? "bi-bookmark-fill" : "bi-bookmark"}`;
 }
 
 async function getArabicChapterVerses(chapterNumber) {
@@ -510,6 +525,7 @@ async function renderCurrentPage() {
   const start = readingMode === "verse" ? 0 : (safePage - 1) * pageSize;
   const end = readingMode === "verse" ? totalAyat : Math.min(start + pageSize, totalAyat);
   const visibleAyat = currentSurah.verses.slice(start, end);
+  toolbarAyah = visibleAyat[0]?.ayah || null;
 
   versesEl.innerHTML = "";
   const cards = visibleAyat.map((verse) => {
@@ -529,8 +545,19 @@ async function renderCurrentPage() {
     readingMode === "verse"
       ? `Ayat 1-${totalAyat} | Total Ayat ${totalAyat}`
       : `Page ${safePage} of ${totalPages} | Ayat ${start + 1}-${end} | Total Ayat ${totalAyat}`;
+
+  if (topPageInfo) {
+    topPageInfo.textContent = readingMode === "verse" ? `${currentSurah.id}. ${currentSurah.nameSimple}` : `Page ${safePage}`;
+  }
+  if (topSubInfo) {
+    topSubInfo.textContent =
+      readingMode === "verse"
+        ? `Total Ayat ${totalAyat}`
+        : `Ayat ${start + 1}-${end} / Total ${totalAyat}`;
+  }
   renderHomeSummary(totalAyat);
   updateReaderUiForMode();
+  updateTopBookmarkIcon();
   refreshAyahPlayIcons();
 
   await enrichVerseCards(visibleAyat, cards);
@@ -693,6 +720,18 @@ appTabs.forEach((tab) => {
 });
 
 openReadBtn.addEventListener("click", () => showFeature("verse"));
+if (topBookmarkBtn) {
+  topBookmarkBtn.addEventListener("click", () => {
+    if (!currentSurah || !toolbarAyah) {
+      return;
+    }
+    const verse = currentSurah.verses.find((item) => item.ayah === toolbarAyah);
+    if (!verse) {
+      return;
+    }
+    toggleAyahBookmark(verse);
+  });
+}
 if (readerSettingsToggle) {
   readerSettingsToggle.addEventListener("click", () => {
     settingsOpen = !settingsOpen;
