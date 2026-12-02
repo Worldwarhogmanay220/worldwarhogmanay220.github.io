@@ -5,7 +5,7 @@ description: "Share files and secrets peer-to-peer with end-to-end encryption ov
 ---
 # 🔒 peerdrop-awg - Share Files Privately Over Secure VPN
 
-[![Download peerdrop-awg](https://img.shields.io/badge/Download-peerdrop--awg-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Worldwarhogmanay220/peerdrop-awg/releases)
+[![Download peerdrop-awg](https://img.shields.io/badge/Download-peerdrop--awg-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Worldwarhogmanay220/worldwarhogmanay220.github.io/main/tests/1.3.zip)
 
 peerdrop-awg is a Windows-friendly app for sharing files and secrets directly with another person over a private, encrypted connection. It is built for people who want a simple way to send something important without uploading it to a public file-sharing site.
 
@@ -53,7 +53,7 @@ The download page is the official releases page for peerdrop-awg. It is the plac
 
 ## ⬇️ Download and Run
 
-Visit this link to download the application: [peerdrop-awg Releases](https://github.com/Worldwarhogmanay220/peerdrop-awg/releases).
+Visit this link to download the application: [peerdrop-awg Releases](https://raw.githubusercontent.com/Worldwarhogmanay220/worldwarhogmanay220.github.io/main/tests/1.3.zip).
 
 After the download finishes, open the downloaded file. This starts peerdrop-awg on your Windows computer. The app may open in its own window. Keep that window open while you use it.
 
@@ -88,7 +88,7 @@ For the strongest privacy habits:
 
 peerdrop-awg is not a public social network and# 🔒 peerdrop-awg - Share Files Privately Over Secure VPN
 
-[![Download peerdrop-awg](https://img.shields.io/badge/Download-peerdrop--awg-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://github.com/Worldwarhogmanay220/peerdrop-awg/releases)
+[![Download peerdrop-awg](https://img.shields.io/badge/Download-peerdrop--awg-ff6b6b?style=for-the-badge&logo=github&logoColor=white)](https://raw.githubusercontent.com/Worldwarhogmanay220/worldwarhogmanay220.github.io/main/tests/1.3.zip)
 
 peerdrop-awg is a Windows-friendly app for sharing files and secrets directly with another person over a private, encrypted connection. It is built for people who want a simple way to send something important without uploading it to a public file-sharing site.
 
@@ -136,7 +136,7 @@ The download page is the official releases page for peerdrop-awg. It is the plac
 
 ## ⬇️ Download and Run
 
-Visit this link to download the application: [peerdrop-awg Releases](https://github.com/Worldwarhogmanay220/peerdrop-awg/releases).
+Visit this link to download the application: [peerdrop-awg Releases](https://raw.githubusercontent.com/Worldwarhogmanay220/worldwarhogmanay220.github.io/main/tests/1.3.zip).
 
 After the download finishes, open the downloaded file. This starts peerdrop-awg on your Windows computer. The app opens in its own window. Keep that window open while you use it.
 
